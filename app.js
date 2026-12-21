@@ -38,7 +38,9 @@ const flagUS = `<svg class="flag" viewBox="0 0 19 10" preserveAspectRatio="none"
 const money = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 /* story state */
-const S = { balance:120.00, loaded:false, sent:false, billPaid:false, delivery:'bank', mapView:'map', payFrom:'wallet', bankLinked:false };
+const S = { balance:120.00, loaded:false, sent:false, billPaid:false, delivery:'bank', mapView:'map', payFrom:'wallet', bankLinked:false, store:'centro', session:'', count:0 };
+const STORES = { centro:['Centro Market','FC-0142'], esquina:['La Esquina Deli','FC-0187'] };
+const storeName = () => STORES[S.store][0], machineId = () => STORES[S.store][1];
 const RATE = 19.65, SEND = 380, FEE = 1.00;
 /* 1% tax applies to cash-funded sends only; bank-funded sends are exempt */
 const tax = () => S.payFrom==='bank' ? 0 : SEND * 0.01;
@@ -48,7 +50,7 @@ const walletCost = () => S.payFrom==='bank' ? 0 : total();
 const groups = [
   ['Get started',[['signin','Sign in with Face ID']]],
   ['Wallet',[['home','Home'],['activity','Activity'],['txdetail','Transfer tracking']]],
-  ['Load cash at a machine',[['machines','Find a machine'],['scan','Scan machine code'],['face','Face check'],['counting','Cash counting'],['loaded','Cash added']]],
+  ['Load cash at a machine',[['machines','Find a machine'],['walkup','Walk up to the machine'],['welcome','Machine welcome'],['qr','One-time QR code'],['scan','Scan with your phone'],['deposit','Your deposit opens'],['face','Face check'],['insert','Insert cash'],['counting','Cash counting'],['loaded','Cash added']]],
   ['Send money abroad',[['recipients','Choose who'],['amount','Enter amount'],['delivery','How Maria gets it'],['linkbank','Link your bank'],['review','Review and send'],['sent','Sent']]],
   ['Pay bills',[['bills','Pay a bill'],['billpaid','Bill paid']]],
   ['Account',[['account','Profile, limits and security']]]
@@ -71,7 +73,7 @@ function activityItems() {
   const items = [];
   if (S.billPaid) items.push({ic:'bill', t:'PSE&G electric', m:'Bill pay · Today 9:58 AM', a:'-$86.40', go:'billpaid'});
   if (S.sent) items.push({av:'ML', t:'Maria López', m:'Bank deposit · Today 9:52 AM', a:`-$${money(total())}`, s:'7,467.00 MXN', go:'txdetail'});
-  if (S.loaded) items.push({ic:'cashin', g:1, t:'Cash load', m:'Centro Market machine · Today 9:41 AM', a:'+$900.00', pos:1, go:'loaded'});
+  if (S.loaded) items.push({ic:'cashin', g:1, t:'Cash load', m:`${storeName()} machine · Today 9:41 AM`, a:'+$900.00', pos:1, go:'loaded'});
   items.push(
     {av:'ML', t:'Maria López', m:'Bank deposit · Dec 14', a:'-$254.10', s:'4,950.00 MXN', go:'txdetail'},
     {ic:'cashin', g:1, t:'Cash load', m:'La Esquina Deli machine · Dec 14', a:'+$400.00', pos:1, go:'loaded'},
@@ -198,74 +200,117 @@ machines: () => `
     <div class="grab"></div>
     <div class="pad" style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-weight:600;font-size:20px;color:var(--ink)">Cash machines near you</div><span class="fine">3 found</span></div>
     <div class="list" style="margin-top:12px">
-      <button class="row" onclick="go('scan')"><span class="ico">${ic('store',20)}</span><span class="grow"><div class="ttl">Centro Market</div><div class="meta">1420 S 9th St · Open until 10 PM</div><div style="margin-top:6px;display:flex;gap:6px"><span class="pill green">Available</span><span class="pill">Takes $1 to $100 bills</span></div></span><span class="amt">0.2 mi<small>4 min walk</small></span></button>
-      <button class="row" onclick="go('scan')"><span class="ico">${ic('store',20)}</span><span class="grow"><div class="ttl">La Esquina Deli</div><div class="meta">803 Wharton St · Open 24 hours</div><div style="margin-top:6px;display:flex;gap:6px"><span class="pill green">Available</span></div></span><span class="amt">0.4 mi<small>8 min walk</small></span></button>
+      <button class="row" onclick="S.store='centro';go('walkup')"><span class="ico">${ic('store',20)}</span><span class="grow"><div class="ttl">Centro Market</div><div class="meta">1420 S 9th St · Open until 10 PM</div><div style="margin-top:6px;display:flex;gap:6px"><span class="pill green">Available</span><span class="pill">Takes $1 to $100 bills</span></div></span><span class="amt">0.2 mi<small>4 min walk</small></span></button>
+      <button class="row" onclick="S.store='esquina';go('walkup')"><span class="ico">${ic('store',20)}</span><span class="grow"><div class="ttl">La Esquina Deli</div><div class="meta">803 Wharton St · Open 24 hours</div><div style="margin-top:6px;display:flex;gap:6px"><span class="pill green">Available</span></div></span><span class="amt">0.4 mi<small>8 min walk</small></span></button>
       <div class="row" style="opacity:.6"><span class="ico">${ic('store',20)}</span><span class="grow"><div class="ttl">Morales Grocery</div><div class="meta">Opens 7 AM</div></span><span class="amt">0.9 mi</span></div>
     </div>
     <div class="footer-cta" style="margin-top:8px">
-      <button class="btn" onclick="go('scan')">${ic('qr')} I'm at a machine, scan code</button>
+      <button class="btn" onclick="S.store='centro';go('walkup')">${ic('qr')} I'm at a machine</button>
     </div>
+  </div>`,
+
+/* phone side while the customer is at the machine */
+walkup: () => arrive(),
+welcome: () => arrive(),
+
+qr: () => `
+  <div class="dark">
+    ${closenav('Scan machine code','machines')}
+    <div class="viewfinder"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><span class="looking">Looking for a code</span></div>
+    <div class="pad" style="margin-top:34px"><div class="h1" style="font-size:22px">Point your camera at the code on the machine</div><div class="sub">Each code works once and expires in 2 minutes.</div></div>
+    <div class="machine-chip">${ic('store',18)} ${storeName()} · Machine ${machineId()}</div>
+    <div class="footer-cta" style="margin-top:auto;background:none"><button class="btn" onclick="go('scan')">${ic('qr')} Scan the code</button></div>
   </div>`,
 
 scan: () => `
   <div class="dark">
     ${closenav('Scan machine code','machines')}
-    <div class="viewfinder" onclick="go('face')" role="button" aria-label="Simulate scan">
+    <button class="viewfinder" onclick="go('deposit')" aria-label="Open this deposit">
       <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
-      <svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges">${qrPattern()}</svg>
+      <span class="qr-real">${qrSvg()}</span>
       <span class="scanline"></span>
-    </div>
-    <div class="pad" style="margin-top:34px"><div class="h1" style="font-size:22px">Point your camera at the code on the machine screen</div><div class="sub">Each code works once and expires in 2 minutes.</div></div>
-    <div class="machine-chip">${ic('store',18)} Centro Market · Machine FC-0142</div>
-    <div class="footer-cta" style="margin-top:auto;background:none"><button class="btn" onclick="go('face')">Simulate scan</button></div>
+    </button>
+    <div class="pad" style="margin-top:34px"><div class="h1" style="font-size:22px">Code found</div><div class="sub">Machine ${machineId()} at ${storeName()}</div></div>
+    <div class="machine-chip num">${ic('lock',18)} Deposit code ${S.session}</div>
+    <div class="footer-cta" style="margin-top:auto;background:none"><button class="btn" onclick="go('deposit')">Open my deposit</button></div>
+  </div>`,
+
+deposit: () => `
+  ${closenav('New cash deposit','machines')}
+  <div class="pad" style="text-align:center;padding-top:10px">
+    <span class="avatar" style="width:64px;height:64px;margin:0 auto 12px;font-size:20px;background:var(--ink);color:#fff">LH</span>
+    <div class="h1">Luis's deposit</div>
+    <div class="sub">This deposit is tied to your account only</div>
+  </div>
+  <div class="card" style="margin:22px 16px 0;padding:4px 0">
+    <div class="kv"><span class="k">Deposit code</span><span class="v">${S.session}</span></div>
+    <div class="kv"><span class="k">Machine</span><span class="v">${storeName()} · ${machineId()}</span></div>
+    <div class="kv"><span class="k">Depositing</span><span class="v">Luis Hernández</span></div>
+    <div class="kv"><span class="k">Goes to</span><span class="v">Wallet ···· 4821</span></div>
+    <div class="kv"><span class="k">You can load today</span><span class="v">$2,500.00</span></div>
+    <div class="kv"><span class="k">Load fee</span><span class="v">$0.00</span></div>
+  </div>
+  <div class="notice">${ic('shield')}<span><b>We check it's you first.</b> The cash slot stays locked until your face matches the ID on your account.</span></div>
+  <div class="footer-cta" style="margin-top:auto">
+    <button class="btn" onclick="go('face')">${ic('face')} Confirm it's me</button>
+    <button class="btn secondary" onclick="go('machines')">Not me, cancel</button>
   </div>`,
 
 face: () => `
   <div class="dark">
     ${closenav('Confirm it\'s you','machines')}
     <div class="face-ring">
-      <svg class="ring" viewBox="0 0 220 220"><circle cx="110" cy="110" r="104" fill="none" stroke="#1F3347" stroke-width="6"/><circle cx="110" cy="110" r="104" fill="none" stroke="#5FD3A8" stroke-width="6" stroke-dasharray="653" stroke-dashoffset="0" transform="rotate(-90 110 110)"/></svg>
+      <svg class="ring" viewBox="0 0 220 220"><circle cx="110" cy="110" r="104" fill="none" stroke="#5FD3A8" stroke-width="6"/></svg>
       <span class="check">${ic('check',40,2.6)}</span>
     </div>
-    <div class="pad" style="margin-top:26px"><div class="h1" style="font-size:24px">Face matched</div><div class="sub">Machine FC-0142 is now open for you</div></div>
+    <div class="pad" style="margin-top:26px"><div class="h1" style="font-size:24px">It's you, Luis</div><div class="sub">Machine ${machineId()} is now open for you only</div></div>
     <div class="steps-mini">
       <div>${ic('check',18,2.4)} Your face matches your ID on file</div>
-      <div>${ic('check',18,2.4)} Connected to the machine at Centro Market</div>
-      <div>${ic('check',18,2.4)} Cash slot is open, insert bills one at a time</div>
+      <div>${ic('check',18,2.4)} Deposit code ${S.session} is used and can't be scanned again</div>
+      <div>${ic('check',18,2.4)} The cash slot is unlocked</div>
     </div>
-    <div class="footer-cta" style="margin-top:auto;background:none"><button class="btn" onclick="go('counting')">Start inserting cash</button></div>
+    <div class="footer-cta" style="margin-top:auto;background:none"><button class="btn" onclick="go('insert')">Continue to the machine</button></div>
   </div>`,
 
-counting: () => `
-  ${closenav('Loading cash','home')}
+insert: () => `
+  ${closenav('Luis\'s deposit','machines')}
   <div class="count-hero">
     <div class="lbl">Counted so far</div>
-    <div class="big num">$900.00</div>
-    <div class="live"><i></i> Machine is counting</div>
+    <div class="big num">$0.00</div>
+    <div class="live"><i></i> Waiting for your cash</div>
+  </div>
+  <div class="card" style="margin:24px 16px 0;padding:4px 0">
+    <div class="kv"><span class="k">Machine</span><span class="v">${storeName()} · ${machineId()}</span></div>
+    <div class="kv"><span class="k">Deposit code</span><span class="v">${S.session}</span></div>
+    <div class="kv"><span class="k">Wallet now</span><span class="v">$${money(120)}</span></div>
+  </div>
+  <div class="notice">${ic('cashin')}<span>Put your bills in the slot on the machine. The count shows here and on the machine screen.</span></div>
+  <div class="footer-cta" style="margin-top:auto"><button class="btn" onclick="go('counting')">Insert example cash</button></div>`,
+
+counting: () => {
+  const c = countState();
+  return `
+  ${closenav('Luis\'s deposit','home')}
+  <div class="count-hero">
+    <div class="lbl">Counted so far</div>
+    <div class="big num">$${money(c.total)}</div>
+    <div class="live">${c.done ? `${ic('check',16,2.4)} All bills counted` : '<i></i> Machine is counting'}</div>
   </div>
   <div class="card bills" style="margin:20px 16px 0">
     <table>
       <thead><tr><th>Bill</th><th>Count</th><th>Amount</th></tr></thead>
-      <tbody>
-        <tr><td>$100</td><td>5</td><td>$500.00</td></tr>
-        <tr><td>$50</td><td>4</td><td>$200.00</td></tr>
-        <tr><td>$20</td><td>8</td><td>$160.00</td></tr>
-        <tr><td>$10</td><td>3</td><td>$30.00</td></tr>
-        <tr><td>$5</td><td>2</td><td>$10.00</td></tr>
-      </tbody>
-      <tfoot><tr><td>Total</td><td>22</td><td>$900.00</td></tr></tfoot>
+      <tbody>${c.rows.map(([d,n]) => `<tr><td>$${d}</td><td>${n}</td><td>$${money(d*n)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td><td>${c.bills}</td><td>$${money(c.total)}</td></tr></tfoot>
     </table>
   </div>
   <div class="card" style="margin:12px 16px 0;padding:4px 0">
     <div class="kv"><span class="k">Wallet now</span><span class="v">$${money(120)}</span></div>
-    <div class="kv"><span class="k">Cash counted</span><span class="v pos">+$900.00</span></div>
-    <div class="kv total"><span class="k">Wallet after load</span><span class="v">$1,020.00</span></div>
+    <div class="kv"><span class="k">Cash counted</span><span class="v pos">+$${money(c.total)}</span></div>
+    <div class="kv total"><span class="k">Wallet after load</span><span class="v">$${money(120+c.total)}</span></div>
   </div>
-  <div class="notice">${ic('info')}<span>No fee to load cash. Daily load limit is <b>$2,500</b>. You have $2,500 left today.</span></div>
-  <div class="footer-cta">
-    <button class="btn" onclick="S.loaded=true;S.balance=1020;go('loaded')">Done, add $900.00 to wallet</button>
-    <button class="btn secondary" onclick="go('counting')">Keep inserting cash</button>
-  </div>`,
+  <div class="notice">${ic('info')}<span>No fee to load cash. Example daily load limit: <b>$2,500</b>.</span></div>
+  <div class="footer-cta"><button class="btn" ${c.done?'':'disabled'} onclick="finishLoad()">${c.done?'Done, add $900.00 to wallet':'Counting your cash'}</button></div>`;
+},
 
 loaded: () => `
   ${closenav('','home')}
@@ -275,13 +320,13 @@ loaded: () => `
     <div class="sub">Your wallet balance is now $1,020.00</div>
   </div>
   <div class="card" style="margin:26px 16px 0;padding:4px 0">
-    <div class="kv"><span class="k">Machine</span><span class="v">Centro Market · FC-0142</span></div>
+    <div class="kv"><span class="k">Machine</span><span class="v">${storeName()} · ${machineId()}</span></div>
     <div class="kv"><span class="k">Date</span><span class="v">Dec 21, 2026 · 9:41 AM</span></div>
     <div class="kv"><span class="k">Bills counted</span><span class="v">22</span></div>
     <div class="kv"><span class="k">Load fee</span><span class="v">$0.00</span></div>
     <div class="kv total"><span class="k">Added to wallet</span><span class="v">$900.00</span></div>
   </div>
-  <div class="ref card" style="margin-top:12px"><span>Receipt</span><b>LD-0142-88213</b></div>
+  <div class="ref card" style="margin-top:12px"><span>Receipt</span><b>LD-${machineId().slice(3)}-88213</b></div>
   <div class="notice">${ic('info')}<span>Ready to use now. Your cash is held in the machine and taken to the bank by armored pickup. You do not need to wait for it to arrive.</span></div>
   <div class="footer-cta">
     <button class="btn" onclick="go('recipients')">${ic('send')} Send money now</button>
@@ -470,32 +515,40 @@ account: () => `
 /* account screen uses outer padding */
 const padded = new Set(['account']);
 
-function qrPattern(){
-  let s='', seed=7;
-  const rnd=()=> (seed = (seed*9301+49297)%233280)/233280;
-  const finder=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#fff"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#0A1520"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#fff"/>`;
-  for(let y=0;y<21;y++)for(let x=0;x<21;x++){
-    const inF=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);
-    if(!inF && rnd()>.52) s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#fff"/>`;
-  }
-  return s+finder(0,0)+finder(14,0)+finder(0,14);
+/* first thing the phone shows at a machine */
+function arrive(){
+  return `
+  ${topnav('Load cash','machines')}
+  <div class="pad"><div class="h1">You're at ${storeName()}</div><div class="sub">Machine ${machineId()} is ready</div></div>
+  <div class="card" style="margin:22px 16px 0;padding:18px 0 14px">
+    <div class="track">
+      ${[['Press Start on the machine','It shows a code made just for this deposit'],['Scan the code with this phone','That opens your deposit in the app'],['Confirm it\'s you','A quick face check unlocks the cash slot'],['Insert your cash','Watch the count here and on the machine']].map(([t,m],i)=>`<div class="tstep ${i?'todo':'now'}"><span class="dotc"><span class="d"></span></span><div><div class="ttl">${t}</div><div class="meta">${m}</div></div></div>`).join('')}
+    </div>
+  </div>
+  <div class="footer-cta" style="margin-top:auto"><button class="btn" onclick="go('qr')">${ic('qr')} Open the scanner</button></div>`;
 }
 
 /* ---------- router ---------- */
 let current = 'signin';
 function go(id){
+  leaveStep();
+  document.querySelector('.stage').classList.remove('wide-view');
   current = id;
+  if (id === 'qr') S.session = newCode();
+  if (id === 'counting') S.count = 0;
   const dev = document.getElementById('device');
   const scr = document.getElementById('screen');
   scr.innerHTML = screens[id]();
   scr.style.padding = padded.has(id) ? '50px 16px 0' : '';
+  scr.classList.toggle('fill', ['walkup','welcome','deposit','insert'].includes(id));
   scr.scrollTop = 0;
   const tabbed = ['home','activity','machines','account'].includes(id);
   dev.classList.toggle('has-tabs', tabbed);
-  dev.classList.toggle('dark-top', ['signin','home','scan','face'].includes(id));
+  dev.classList.toggle('dark-top', ['signin','home','qr','scan','face'].includes(id));
   document.getElementById('tabbar').innerHTML = tabs.map(([t,l,i]) =>
     `<button class="tab ${t===id?'active':''}" onclick="go('${t}')">${ic(i,24)}<span>${l}</span></button>`).join('');
   document.querySelectorAll('.g-link').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  renderMachine(id);
   document.getElementById('caption').textContent = `${order.indexOf(id)+1} of ${order.length} · ${names[id]}`;
 }
 /* jumping from the side list sets a matching story state */
@@ -505,6 +558,7 @@ function jump(id){
   S.loaded = after('counting');
   S.sent = after('review');
   S.billPaid = after('bills');
+  S.store = 'centro';
   S.bankLinked = false; S.payFrom = 'wallet';
   S.balance = 120 + (S.loaded?900:0) - (S.sent?total():0) - (S.billPaid?86.40:0);
   if (id==='home' || id==='activity') { S.loaded=false; S.sent=false; S.billPaid=false; S.balance=120; }
@@ -513,4 +567,13 @@ function jump(id){
 document.getElementById('guide-nav').innerHTML = groups.map(([g, items]) =>
   `<div><div class="g-group-label">${g}</div>${items.map(([id,l]) =>
     `<button class="g-link" data-id="${id}" onclick="jump('${id}')"><span class="n">${order.indexOf(id)+1}</span>${l}</button>`).join('')}</div>`).join('');
-go('signin');
+/* a real phone that scans the machine's code lands on that same deposit */
+S.session = newCode();
+function fromLink(){
+  const m = location.hash.match(/^#deposit=([A-Z0-9]{4}-[A-Z0-9]{4})$/);
+  if (m) { S.session = m[1]; go('deposit'); return true; }
+  if (location.hash === '#machine') { go('walkup'); return true; }
+  return false;
+}
+window.addEventListener('hashchange', fromLink);
+if (!fromLink()) go('signin');

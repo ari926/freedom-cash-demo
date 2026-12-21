@@ -22,7 +22,14 @@
     </div>
   </aside>
 
+  <section class="atm-wrap" id="atm-wrap" aria-label="Machine at the store" hidden>
+    <div class="side-label" id="atm-label"></div>
+    <div class="atm" id="atm"></div>
+    <div class="device-caption" id="atm-caption"></div>
+  </section>
+
   <div class="device-wrap">
+    <div class="side-label" id="phone-label"></div>
     <div class="device" id="device">
       <div class="statusbar"><span>9:41</span><span class="sb-icons"><svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" width="26" height="12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.6"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div>
       <main id="screen" class="screen" tabindex="-1"></main>
@@ -31,6 +38,8 @@
     <div class="device-caption" id="caption"></div>
   </div>
 </div>
+<script src="qrcode.js"></script>
+<script src="machine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
