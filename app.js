@@ -38,15 +38,18 @@ const flagUS = `<svg class="flag" viewBox="0 0 19 10" preserveAspectRatio="none"
 const money = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 /* story state */
-const S = { balance:120.00, loaded:false, sent:false, billPaid:false, delivery:'bank', mapView:'map' };
-const RATE = 19.65, SEND = 380, FEE = 1.00, TAX = SEND * 0.01;
-const TOTAL = SEND + FEE + TAX;
+const S = { balance:120.00, loaded:false, sent:false, billPaid:false, delivery:'bank', mapView:'map', payFrom:'wallet', bankLinked:false };
+const RATE = 19.65, SEND = 380, FEE = 1.00;
+/* 1% tax applies to cash-funded sends only; bank-funded sends are exempt */
+const tax = () => S.payFrom==='bank' ? 0 : SEND * 0.01;
+const total = () => SEND + FEE + tax();
+const walletCost = () => S.payFrom==='bank' ? 0 : total();
 
 const groups = [
   ['Get started',[['signin','Sign in with Face ID']]],
   ['Wallet',[['home','Home'],['activity','Activity'],['txdetail','Transfer tracking']]],
   ['Load cash at a machine',[['machines','Find a machine'],['scan','Scan machine code'],['face','Face check'],['counting','Cash counting'],['loaded','Cash added']]],
-  ['Send money abroad',[['recipients','Choose who'],['amount','Enter amount'],['delivery','How Maria gets it'],['review','Review and send'],['sent','Sent']]],
+  ['Send money abroad',[['recipients','Choose who'],['amount','Enter amount'],['delivery','How Maria gets it'],['linkbank','Link your bank'],['review','Review and send'],['sent','Sent']]],
   ['Pay bills',[['bills','Pay a bill'],['billpaid','Bill paid']]],
   ['Account',[['account','Profile, limits and security']]]
 ];
@@ -67,7 +70,7 @@ function closenav(title, to) {
 function activityItems() {
   const items = [];
   if (S.billPaid) items.push({ic:'bill', t:'PSE&G electric', m:'Bill pay · Today 9:58 AM', a:'-$86.40', go:'billpaid'});
-  if (S.sent) items.push({av:'ML', t:'Maria López', m:'Bank deposit · Today 9:52 AM', a:`-$${money(TOTAL)}`, s:'7,467.00 MXN', go:'txdetail'});
+  if (S.sent) items.push({av:'ML', t:'Maria López', m:'Bank deposit · Today 9:52 AM', a:`-$${money(total())}`, s:'7,467.00 MXN', go:'txdetail'});
   if (S.loaded) items.push({ic:'cashin', g:1, t:'Cash load', m:'Centro Market machine · Today 9:41 AM', a:'+$900.00', pos:1, go:'loaded'});
   items.push(
     {av:'ML', t:'Maria López', m:'Bank deposit · Dec 14', a:'-$254.10', s:'4,950.00 MXN', go:'txdetail'},
@@ -138,7 +141,7 @@ activity: () => `
   <div class="seg" style="margin-top:16px"><button class="on">All</button><button>Cash loads</button><button>Sends</button><button>Bills</button></div>
   <div class="card" style="margin:14px 16px 0;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:4px">
     <div><div class="fine">Loaded in December</div><div style="font-weight:600;font-size:18px" class="num">$${S.loaded?'1,300.00':'400.00'}</div></div>
-    <div><div class="fine">Sent in December</div><div style="font-weight:600;font-size:18px" class="num">$${money(406.60 + (S.sent?TOTAL:0))}</div></div>
+    <div><div class="fine">Sent in December</div><div style="font-weight:600;font-size:18px" class="num">$${money(406.60 + (S.sent?total():0))}</div></div>
   </div>
   <div class="section-label">December 2026</div>
   <div class="list">${activityItems().map(itemRow).join('')}</div>
@@ -155,7 +158,7 @@ txdetail: () => `
   <div class="section-label">Tracking</div>
   <div class="card" style="margin:0 16px;padding:16px 0">
     <div class="track">
-      <div class="tstep done"><span class="dotc"><span class="d"></span></span><div><div class="ttl">Sent from your wallet</div><div class="meta">Today 9:52 AM</div></div></div>
+      <div class="tstep done"><span class="dotc"><span class="d"></span></span><div><div class="ttl">${S.payFrom==='bank'?'Sent from your Chase account':'Sent from your wallet'}</div><div class="meta">Today 9:52 AM</div></div></div>
       <div class="tstep done"><span class="dotc"><span class="d"></span></span><div><div class="ttl">Checked and approved</div><div class="meta">Today 9:52 AM</div></div></div>
       <div class="tstep done"><span class="dotc"><span class="d"></span></span><div><div class="ttl">Sent to BBVA Mexico</div><div class="meta">Today 9:53 AM</div></div></div>
       <div class="tstep done"><span class="dotc"><span class="d"></span></span><div><div class="ttl">In Maria's account</div><div class="meta">Today 9:55 AM · We texted Maria</div></div></div>
@@ -167,8 +170,8 @@ txdetail: () => `
     <div class="kv"><span class="k">Amount sent</span><span class="v">$${money(SEND)}</span></div>
     <div class="kv"><span class="k">Exchange rate</span><span class="v">1 USD = ${RATE.toFixed(2)} MXN</span></div>
     <div class="kv"><span class="k">Transfer fee</span><span class="v">$${money(FEE)}</span></div>
-    <div class="kv tax"><span class="k">Federal remittance tax (1%)</span><span class="v">$${money(TAX)}</span></div>
-    <div class="kv total"><span class="k">Total paid</span><span class="v">$${money(TOTAL)}</span></div>
+    <div class="kv tax"><span class="k">Federal remittance tax (1%)</span><span class="v">$${money(tax())}</span></div>
+    <div class="kv total"><span class="k">Total paid</span><span class="v">$${money(total())}</span></div>
   </div>
   <div class="ref card" style="margin-top:12px"><span>Confirmation</span><b>FC-26-1221-7Q4K</b></div>
   <div class="footer-cta">
@@ -279,6 +282,7 @@ loaded: () => `
     <div class="kv total"><span class="k">Added to wallet</span><span class="v">$900.00</span></div>
   </div>
   <div class="ref card" style="margin-top:12px"><span>Receipt</span><b>LD-0142-88213</b></div>
+  <div class="notice">${ic('info')}<span>Ready to use now. Your cash is held in the machine and taken to the bank by armored pickup. You do not need to wait for it to arrive.</span></div>
   <div class="footer-cta">
     <button class="btn" onclick="go('recipients')">${ic('send')} Send money now</button>
     <button class="btn secondary" onclick="go('home')">Back to home</button>
@@ -312,8 +316,8 @@ amount: () => `
   </div>
   <div class="card" style="margin:12px 16px 0;padding:4px 0">
     <div class="kv"><span class="k">Transfer fee</span><span class="v">$${money(FEE)}</span></div>
-    <div class="kv tax"><span class="k">Federal remittance tax<small>1% on transfers funded with cash</small></span><span class="v">$${money(TAX)}</span></div>
-    <div class="kv total"><span class="k">Total from wallet</span><span class="v">$${money(TOTAL)}</span></div>
+    <div class="kv tax"><span class="k">Federal remittance tax<small>${S.payFrom==='bank'?'Not charged when you pay from your bank':'1% on transfers funded with cash'}</small></span><span class="v">$${money(tax())}</span></div>
+    <div class="kv total"><span class="k">${S.payFrom==='bank'?'Total from Chase':'Total from wallet'}</span><span class="v">$${money(total())}</span></div>
   </div>
   <div class="keypad num">${[1,2,3,4,5,6,7,8,9,'.',0,'⌫'].map(k=>`<button aria-label="${k}">${k}</button>`).join('')}</div>
   <div class="footer-cta" style="margin-top:4px"><button class="btn" onclick="go('delivery')">Continue</button></div>`,
@@ -327,9 +331,29 @@ delivery: () => `
     <button class="opt ${S.delivery==='wallet'?'on':''}" onclick="S.delivery='wallet';go('delivery')"><span class="radio"></span><span class="grow"><div class="ttl">Mobile wallet</div><div class="meta">Sent to Maria's phone number</div></span><span class="side"><b>Minutes</b>$1.00 fee</span></button>
   </div>
   <div class="section-label">Pay from</div>
-  <div class="list"><div class="row"><span class="ico green">${ic('lock',20)}</span><span class="grow"><div class="ttl">Freedom Cash wallet</div><div class="meta">Balance $${money(S.loaded?1020:S.balance)}</div></span><span class="pill green">Selected</span></div></div>
+  <div>
+    <button class="opt ${S.payFrom==='wallet'?'on':''}" onclick="S.payFrom='wallet';go('delivery')"><span class="radio"></span><span class="grow"><div class="ttl">Freedom Cash wallet</div><div class="meta">Balance $${money(S.loaded?1020:S.balance)} · cash loaded</div></span><span class="side"><b>$${money(SEND+FEE+SEND*0.01)}</b>Includes 1% tax</span></button>
+    ${S.bankLinked
+      ? `<button class="opt ${S.payFrom==='bank'?'on':''}" onclick="S.payFrom='bank';go('delivery')"><span class="radio"></span><span class="grow"><div class="ttl">Chase checking ···· 3390</div><div class="meta">Linked bank · pulled in 1 to 3 business days</div></span><span class="side"><b>$${money(SEND+FEE)}</b>No 1% tax</span></button>`
+      : `<button class="opt" onclick="go('linkbank')"><span class="ico">${ic('bank',20)}</span><span class="grow"><div class="ttl">Pay from your bank</div><div class="meta">Link a US bank account. No 1% tax on bank-funded sends</div></span>${ic('chev',18)}</button>`}
+  </div>
   <div class="notice">${ic('info')}<span>Pickup networks shown are examples. Final list depends on the payout partner (Thunes or Nium).</span></div>
   <div class="footer-cta"><button class="btn" onclick="go('review')">Review transfer</button></div>`,
+
+linkbank: () => `
+  ${topnav('Link your bank','delivery')}
+  <div class="pad"><div class="h1">Pay from your bank</div><div class="sub">Log in to your bank to link checking. We never see or store your bank password.</div></div>
+  <div class="search" style="margin-top:16px">${ic('search')} Search your bank</div>
+  <div class="list" style="margin-top:12px">
+    ${[['Chase','Checking ···· 3390'],['Bank of America',''],['Wells Fargo',''],['PNC',''],['TD Bank','']].map(([b,m],i)=>`<button class="row" onclick="${i===0?"S.bankLinked=true;S.payFrom='bank';go('delivery')":"void 0"}"><span class="ico">${ic('bank',20)}</span><span class="grow"><div class="ttl">${b}</div>${m?`<div class="meta">${m}</div>`:''}</span>${i===0?'<span class="pill green">Tap to link</span>':ic('chev',18)}</button>`).join('')}
+  </div>
+  <div class="card" style="margin:16px 16px 0;padding:4px 0">
+    <div class="kv"><span class="k">1% remittance tax</span><span class="v">Not charged</span></div>
+    <div class="kv"><span class="k">Money pulled from bank</span><span class="v">1 to 3 business days</span></div>
+    <div class="kv"><span class="k">Send right away, up to</span><span class="v">$500.00</span></div>
+  </div>
+  <div class="notice">${ic('info')}<span>Bank-link provider, limits and wording are placeholders for review. New customers start with a lower instant limit that grows with good history.</span></div>
+  <div class="footer-cta"><button class="btn" onclick="S.bankLinked=true;S.payFrom='bank';go('delivery')">${ic('lock',18)} Link Chase checking</button></div>`,
 
 review: () => {
   const bal = S.loaded ? 1020 : S.balance;
@@ -346,16 +370,16 @@ review: () => {
     <div class="kv"><span class="k">You send</span><span class="v">$${money(SEND)}</span></div>
     <div class="kv"><span class="k">Exchange rate</span><span class="v">1 USD = ${RATE.toFixed(2)} MXN</span></div>
     <div class="kv"><span class="k">Transfer fee</span><span class="v">$${money(FEE)}</span></div>
-    <div class="kv tax"><span class="k">Federal remittance tax (1%)<small>Paid to the IRS, not to Freedom Cash</small></span><span class="v">$${money(TAX)}</span></div>
-    <div class="kv total"><span class="k">Total</span><span class="v">$${money(TOTAL)}</span></div>
+    <div class="kv tax"><span class="k">Federal remittance tax (1%)<small>${S.payFrom==='bank'?'Not charged: paid from your bank':'Paid to the IRS, not to Freedom Cash'}</small></span><span class="v">$${money(tax())}</span></div>
+    <div class="kv total"><span class="k">Total</span><span class="v">$${money(total())}</span></div>
   </div>
   <div class="card" style="margin:12px 16px 0;padding:4px 0">
-    <div class="kv"><span class="k">Paid from</span><span class="v">Freedom Cash wallet</span></div>
-    <div class="kv"><span class="k">Left in wallet</span><span class="v">$${money(bal - TOTAL)}</span></div>
+    <div class="kv"><span class="k">Paid from</span><span class="v">${S.payFrom==='bank'?'Chase checking ···· 3390':'Freedom Cash wallet'}</span></div>${S.payFrom==='bank'?`<div class="kv"><span class="k">Pulled from Chase</span><span class="v">1 to 3 business days</span></div>`:''}
+    <div class="kv"><span class="k">Left in wallet</span><span class="v">$${money(bal - walletCost())}</span></div>
     <div class="kv"><span class="k">Arrives</span><span class="v">Within minutes</span></div>
   </div>
   <div class="pad" style="margin-top:14px"><p class="fine">You can cancel within 30 minutes for a full refund unless the money has already been picked up or deposited. See your receipt for your rights and how to report a problem. Disclosure text pending legal review.</p></div>
-  <div class="footer-cta"><button class="btn" onclick="S.sent=true;S.balance=(S.loaded?1020:S.balance)-TOTAL;go('sent')">${ic('face',20)} Send $${money(TOTAL)}</button></div>`;
+  <div class="footer-cta"><button class="btn" onclick="S.sent=true;S.balance=(S.loaded?1020:S.balance)-walletCost();go('sent')">${ic('face',20)} Send $${money(total())}</button></div>`;
 },
 
 sent: () => `
@@ -367,13 +391,14 @@ sent: () => `
   </div>
   <div class="card" style="margin:24px 16px 0;padding:16px 0">
     <div class="track">
-      <div class="tstep done"><span class="dotc"><span class="d"></span></span><div><div class="ttl">Sent from your wallet</div><div class="meta">Today 9:52 AM</div></div></div>
+      <div class="tstep done"><span class="dotc"><span class="d"></span></span><div><div class="ttl">${S.payFrom==='bank'?'Sent from your Chase account':'Sent from your wallet'}</div><div class="meta">Today 9:52 AM</div></div></div>
       <div class="tstep now"><span class="dotc"><span class="d"></span></span><div><div class="ttl">Sending to BBVA Mexico</div><div class="meta">Usually a few minutes</div></div></div>
       <div class="tstep todo"><span class="dotc"><span class="d"></span></span><div><div class="ttl">In Maria's account</div><div class="meta">We'll notify you and text Maria</div></div></div>
     </div>
   </div>
   <div class="card" style="margin:12px 16px 0;padding:4px 0">
-    <div class="kv"><span class="k">Total paid</span><span class="v">$${money(TOTAL)}</span></div>
+    <div class="kv"><span class="k">Total paid</span><span class="v">$${money(total())}</span></div>
+    <div class="kv"><span class="k">Paid from</span><span class="v">${S.payFrom==='bank'?'Chase ···· 3390':'Wallet'}</span></div>
     <div class="kv"><span class="k">Left in wallet</span><span class="v">$${money(S.sent?S.balance:635.20)}</span></div>
   </div>
   <div class="ref card" style="margin-top:12px"><span>Confirmation</span><b>FC-26-1221-7Q4K</b></div>
@@ -424,7 +449,7 @@ account: () => `
   <div class="section-label">Your limits</div>
   <div class="card">
     <div class="limit"><div class="top"><span>Cash loads today</span><span>$${S.loaded?'900':'0'} of $2,500</span></div><div class="bar"><i style="width:${S.loaded?36:0}%"></i></div></div>
-    <div class="limit"><div class="top"><span>Sends this month</span><span>$${money(406.60+(S.sent?TOTAL:0)).replace('.00','')} of $10,000</span></div><div class="bar"><i style="width:${S.sent?8:4}%"></i></div></div>
+    <div class="limit"><div class="top"><span>Sends this month</span><span>$${money(406.60+(S.sent?total():0)).replace('.00','')} of $10,000</span></div><div class="bar"><i style="width:${S.sent?8:4}%"></i></div></div>
     <div class="limit"><div class="fine">Higher limits are available after more ID checks. Limits shown are examples.</div></div>
   </div>
   <div class="section-label">Security</div>
@@ -480,7 +505,8 @@ function jump(id){
   S.loaded = after('counting');
   S.sent = after('review');
   S.billPaid = after('bills');
-  S.balance = 120 + (S.loaded?900:0) - (S.sent?TOTAL:0) - (S.billPaid?86.40:0);
+  S.bankLinked = false; S.payFrom = 'wallet';
+  S.balance = 120 + (S.loaded?900:0) - (S.sent?total():0) - (S.billPaid?86.40:0);
   if (id==='home' || id==='activity') { S.loaded=false; S.sent=false; S.billPaid=false; S.balance=120; }
   go(id);
 }
