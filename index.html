@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freedom Cash App Prototype</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <aside class="guide" aria-label="Screen list">
+    <div class="guide-head">
+      <div class="guide-title">Freedom Cash</div>
+      <div class="guide-sub">App prototype, draft for review</div>
+    </div>
+    <nav id="guide-nav"></nav>
+    <div class="guide-note">
+      <p><strong>Example numbers.</strong> Balances, the 19.65 MXN rate and store names are placeholders. Fee $1.00 and the 1% federal remittance tax are shown on separate lines.</p>
+      <p><strong>For Cogent review.</strong> Sponsor bank name, deposit insurance wording, disclosures and limits are placeholders until counsel signs off.</p>
+    </div>
+  </aside>
+
+  <div class="device-wrap">
+    <div class="device" id="device">
+      <div class="statusbar"><span>9:41</span><span class="sb-icons"><svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12" width="26" height="12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="17" height="8" rx="1.6"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div>
+      <main id="screen" class="screen" tabindex="-1"></main>
+      <div id="tabbar" class="tabbar"></div>
+    </div>
+    <div class="device-caption" id="caption"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
