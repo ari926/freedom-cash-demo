@@ -6,12 +6,12 @@
 <title>Freedom Cash App Prototype</title>
 <link rel="preconnect" href="https://api.fontshare.com">
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <section id="portal" class="portal" aria-label="Start screen"></section>
 <div class="stage" id="stage" hidden>
-  <div class="topbar"><a href="#">Start screen</a><a href="#tutorial" class="only-app">Tutorial</a><a href="#app" class="only-tut">Open the app</a></div>
+  <div class="topbar"><a href="#">Start screen</a><a href="#tutorial" class="only-app">Tutorial</a><span class="only-tut num" id="tb-step"></span><i class="only-tut tb-bar"><b id="tb-bar"></b></i></div>
   <aside class="coach" id="coach" aria-label="Tutorial" hidden></aside>
   <aside class="guide" aria-label="Screen list">
     <div class="guide-head">
@@ -42,10 +42,10 @@
     <div class="device-caption" id="caption"></div>
   </div>
 </div>
-<div id="ring" class="ring" aria-hidden="true" hidden></div>
+<div id="ring" class="tut-ring" aria-hidden="true" hidden></div>
 <script src="qrcode.js"></script>
 <script src="machine.js"></script>
 <script src="app.js"></script>
-<script src="tutorial.js"></script>
+<script src="tutorial.js?v=4"></script>
 </body>
 </html>

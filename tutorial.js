@@ -13,7 +13,7 @@ const CHAPTERS = [
     { s:'deposit', on:['#screen .footer-cta .btn'], t:'Check the deposit', d:"Tap Confirm it's me.", w:'The deposit is tied to Luis and his wallet. The cash slot is still locked.' },
     { s:'face', on:['#screen .btn'], t:'Pass the face check', d:'Tap Continue to the machine.', w:"His face matches the ID on his account, so the cash slot unlocks." },
     { s:'insert', on:['button.slot'], t:'Put in the cash', d:'Click the cash slot.', w:'Luis feeds his bills into the machine. It takes $1 to $100 bills.' },
-    { s:'counting', on:['#screen .footer-cta .btn'], t:'Watch the count', d:'Wait for the count to reach $900, then tap the button on the phone.', w:'The machine and the phone show the same total, bill by bill.' },
+    { s:'counting', on:['#screen .footer-cta .btn'], t:'Watch the count', d:'Wait for $900, then tap Done.', w:'The machine and the phone show the same total, bill by bill.' },
     { s:'loaded', on:['#screen .btn','Send money now'], st:WITH_CASH, t:'The money is in the wallet', d:'Tap Send money now.', w:'Luis can use the $900 right away. NST picks up the cash from the machine later.' }
   ]],
   ['Send money home', [
@@ -22,7 +22,7 @@ const CHAPTERS = [
     { s:'delivery', on:['#screen .footer-cta .btn'], st:WITH_CASH, t:'Choose how she gets it', d:'Tap Review transfer.', w:'Bank deposit, cash pickup or mobile wallet. This send is paid from the cash he loaded.' },
     { s:'review', on:['#screen .footer-cta .btn'], st:WITH_CASH, t:'Check it and send', d:'Tap Send $384.80.', w:'$380.00 to Maria, a $1.00 fee and $3.80 in tax. The tax goes to the IRS.' },
     { s:'sent', on:['#screen .btn','Track transfer'], st:AFTER_SEND, t:'Money is on its way', d:'Tap Track transfer.', w:'He gets a confirmation number and sees what is left in his wallet.' },
-    { s:'txdetail', on:null, st:AFTER_SEND, t:'Track it', d:'Look over the steps, then click Next.', w:"He can follow the money until it reaches Maria's account." }
+    { s:'txdetail', on:null, st:AFTER_SEND, t:'Track it', d:'Look over the steps.', w:"He can follow the money until it reaches Maria's account." }
   ]],
   ['Pay from a bank instead', [
     { s:'delivery', on:['#screen .opt','Pay from your bank'], st:WITH_CASH, t:'Use a bank account', d:'Tap Pay from your bank.', w:'Here is the same $380 send, paid from a US bank account and not from cash.' },
@@ -33,7 +33,7 @@ const CHAPTERS = [
   ['Pay a bill', [
     { s:'home', on:['.qa','Pay bills'], st:AFTER_SEND, t:'Pay a bill', d:'Tap Pay bills.', w:'The money left in the wallet can pay bills too.' },
     { s:'bills', on:['#screen .footer-cta .btn'], st:AFTER_SEND, t:'Pay the electric bill', d:'Tap Pay $86.40.', w:'He picks the bill, checks the amount and pays from his wallet.' },
-    { s:'billpaid', on:null, st:{...AFTER_SEND, billPaid:true, balance:548.80}, t:'Bill paid', d:"That's the whole app. Click Finish.", w:'He gets a confirmation number for his records.' }
+    { s:'billpaid', on:null, st:{...AFTER_SEND, billPaid:true, balance:548.80}, t:'Bill paid', d:"That's the whole app.", w:'He gets a confirmation number for his records.' }
   ]]
 ];
 const STEPS = CHAPTERS.flatMap(([c, list], ci) => list.map((x, i) => ({...x, c, ci, first:i===0})));
@@ -92,9 +92,11 @@ function showStep(n){
     <div class="c-top"><span>${x.c}</span><span class="num">Step ${step+1} of ${STEPS.length}</span></div>
     <div class="c-bar"><i style="width:${(step+1)/STEPS.length*100}%"></i></div>
     <div class="c-text" aria-live="polite"><h2>${x.t}</h2><p class="c-do">${x.d}</p><p class="c-why">${x.w}</p></div>
-    <div class="c-btns"><button class="btn secondary" ${step?'':'disabled'} onclick="showStep(step-1)">Back</button><button class="btn" id="c-next" onclick="showStep(step+1)">${step===STEPS.length-1?'Finish':'Next'}</button></div>
+    <div class="c-btns"><button class="btn secondary" ${step?'':'disabled'} aria-label="Back" onclick="showStep(step-1)"><span class="lbl">Back</span>${ic('back',22,2.2)}</button><button class="btn" id="c-next" aria-label="${step===STEPS.length-1?'Finish':'Next'}" onclick="showStep(step+1)"><span class="lbl">${step===STEPS.length-1?'Finish':'Next'}</span>${ic(step===STEPS.length-1?'check':'chev',22,2.2)}</button></div>
     <nav class="c-ch" aria-label="Tutorial parts">${CHAPTERS.map(([c],i) => `<button class="${i===x.ci?'on':''}" onclick="showStep(${STEPS.findIndex(s => s.ci===i)})"><span class="n">${i+1}</span>${c}</button>`).join('')}</nav>
     <div class="c-links"><a href="#">Start screen</a><a href="#app">Open the app</a></div>`;
+  $id('tb-step').textContent = `Step ${step+1} of ${STEPS.length}`;
+  $id('tb-bar').style.width = `${(step+1)/STEPS.length*100}%`;
   const el = target();
   if (x.on && el && !el.closest('.footer-cta')) {
     const scr = $id('screen'), r = el.getBoundingClientRect(), b = scr.getBoundingClientRect();

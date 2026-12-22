@@ -390,13 +390,13 @@ a{color:inherit}
 .c-ch .on{background:#EEF2F6;font-weight:600;color:var(--ink)}
 .c-ch .n{width:22px;color:var(--muted)}
 .c-links{margin-top:14px;padding:0 10px}
-.ring{position:fixed;z-index:50;pointer-events:none;border:3px solid #17A67C;animation:ring 1.5s ease-out infinite}
+.tut-ring{position:fixed;z-index:50;pointer-events:none;border:3px solid #17A67C;animation:ring 1.5s ease-out infinite}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(23,166,124,.6)}100%{box-shadow:0 0 0 16px rgba(23,166,124,0)}}
-.ring.nudge{animation:nudge .45s ease}
+.tut-ring.nudge{animation:nudge .45s ease}
 @keyframes nudge{0%,100%{transform:none}30%{transform:scale(1.06)}65%{transform:scale(.98)}}
 [data-mode=tutorial] .hot,[data-mode=tutorial] button.slot{animation:none}
 [data-mode=tutorial] .atm-x{display:none!important}
-@media (prefers-reduced-motion:reduce){.ring,.ring.nudge{animation:none}.p-card{transition:none}}
+@media (prefers-reduced-motion:reduce){.tut-ring,.tut-ring.nudge{animation:none}.p-card{transition:none}}
 @media (max-width:860px){
   .portal{padding:28px 20px;place-items:start center}
   .p-brand{margin-bottom:24px}
@@ -422,32 +422,65 @@ a{color:inherit}
   .c-why{font-size:13px;margin-top:4px}
   .c-btns .btn{height:44px}
   .c-ch,.c-links{display:none}
-  [data-mode=tutorial] .k-lower{display:none}
-  [data-mode=tutorial] .k-body{padding-bottom:10px}
-  [data-mode=tutorial] .k-sign{height:46px;font-size:20px;border-width:5px}
-  [data-mode=tutorial] .k-qr{width:150px;height:150px}
-  [data-mode=tutorial] .k-p{font-size:14px;margin-top:6px}
-  [data-mode=tutorial] .k-h{font-size:26px}
-  [data-mode=tutorial] .k-h.sm{font-size:20px}
-  [data-mode=tutorial] .k-btn{margin-top:16px;height:52px}
   [data-mode=tutorial] .walk-img{width:100%;aspect-ratio:auto}
   [data-mode=tutorial] .walk-img img{object-fit:cover;object-position:right top}
   [data-mode=tutorial] .hot{display:none}
-}
-@media (max-width:860px){
-  [data-mode=tutorial] .at-machine .atm-wrap .side-label{display:none}
-  [data-mode=tutorial] .kiosk{inset:8px 20px 8px}
-}
-@media (max-width:860px) and (max-height:760px){
-  [data-mode=tutorial] .k-sign,[data-mode=tutorial] .k-mark,[data-mode=tutorial] .k-ic,[data-mode=tutorial] .k-cam{display:none}
-  [data-mode=tutorial] .k-screen{padding:8px 12px;margin-top:10px}
-  [data-mode=tutorial] .k-qr{width:124px;height:124px;margin-top:6px}
-  [data-mode=tutorial] .k-code{margin-top:4px}
-  [data-mode=tutorial] .k-lang{margin-top:12px}
-  [data-mode=tutorial] .k-down{margin-top:4px}
 }
 [data-mode=tutorial] #caption{display:none}
 @media (max-width:860px){
   .device .screen{top:-34px}
   .stage.wide-view{display:block;height:auto}
+}
+
+/* ---------- tutorial on phones: slim bars, so the app screen gets the space ---------- */
+.c-btns svg{display:none}
+@media (max-width:860px){
+  [data-mode=tutorial] .topbar{height:38px;position:relative}
+  .topbar span{color:var(--muted);font-weight:500}
+  .tb-bar{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#E7ECF2}
+  .tb-bar b{display:block;height:100%;background:var(--accent)}
+  .coach{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-radius:0;box-shadow:none}
+  .coach .c-top,.coach .c-bar,.coach h2{display:none}
+  .c-text{display:contents}
+  .c-do{grid-column:1;grid-row:1;margin:0;font-size:17px;line-height:1.25}
+  .c-why{grid-column:1/-1;grid-row:2;margin-top:6px;font-size:14px;line-height:1.4;min-height:40px}
+  .c-btns{grid-column:2;grid-row:1;display:flex;gap:8px}
+  .c-btns .btn{width:44px;height:44px;border-radius:50%;padding:0}
+  .c-btns .lbl{display:none}
+  .c-btns svg{display:block}
+  [data-mode=tutorial] .at-machine .atm-wrap .side-label{display:none}
+  [data-mode=tutorial] .kiosk{inset:10px 18px 10px}
+  [data-mode=tutorial] .k-lower{display:none}
+  [data-mode=tutorial] .k-body{padding-bottom:12px}
+  [data-mode=tutorial] .footer-cta .btn.secondary{display:none}
+  [data-mode=tutorial] .footer-cta{padding:12px 20px 14px}
+}
+@media (max-width:860px) and (max-height:620px){
+  [data-mode=tutorial] .k-mark,[data-mode=tutorial] .k-lang{display:none}
+  [data-mode=tutorial] .k-sign{height:44px;font-size:19px;border-width:5px}
+  [data-mode=tutorial] .k-screen{padding:8px 12px}
+  [data-mode=tutorial] .k-qr{width:140px;height:140px;margin-top:8px}
+  [data-mode=tutorial] .k-ic{width:60px;height:60px;margin-bottom:10px}
+  [data-mode=tutorial] .viewfinder{width:200px;height:200px;margin-top:14px}
+}
+@media (max-width:860px){
+  .p-cards{gap:12px}
+  .p-card{flex-direction:row;min-height:168px}
+  .p-pic{width:124px;height:auto;flex:none}
+  .photo img{position:absolute;inset:0;object-position:84% 30%}
+  .mini{transform:scale(.29);top:16px}
+  .p-txt{padding:16px 16px 16px 18px}
+}
+@media (max-width:860px) and (max-height:760px){
+  [data-mode=tutorial] .k-qr{width:150px;height:150px}
+  [data-mode=tutorial] .k-qr~.k-p{font-size:13px;margin-top:4px}
+  [data-mode=tutorial] .k-qr~.k-code{margin-top:6px}
+  [data-mode=tutorial] .k-cam{margin:5px 0}
+  [data-mode=tutorial] .k-screen{padding:8px 12px}
+}
+@media (max-width:860px) and (max-height:620px){
+  .p-card{min-height:140px}
+  [data-mode=tutorial] .k-sign,[data-mode=tutorial] .k-cam,[data-mode=tutorial] .k-ic{display:none}
+  [data-mode=tutorial] .k-screen{margin-top:10px}
+  [data-mode=tutorial] .k-qr{width:118px;height:118px;margin-top:4px}
 }
