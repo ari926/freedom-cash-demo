@@ -44,19 +44,32 @@ let mode = 'portal', step = 0;
 function setMode(m){
   mode = m;
   document.body.dataset.mode = m;
-  $id('portal').hidden = m !== 'portal' && m !== 'done';
-  $id('stage').hidden = m === 'portal' || m === 'done';
+  const cover = m === 'portal' || m === 'done' || m === 'video';
+  $id('portal').hidden = !cover;
+  $id('stage').hidden = cover;
   $id('coach').hidden = m !== 'tutorial';
   $id('ring').hidden = true;
-  if (m === 'portal' || m === 'done') { leaveStep(); drawPortal(m === 'done'); } else $id('portal').innerHTML = '';
+  if (cover) { leaveStep(); m === 'video' ? drawVideo() : drawPortal(m === 'done'); } else $id('portal').innerHTML = '';
   scrollTo(0, 0);
+}
+/* one player; the buttons swap the language and start it again */
+function drawVideo(){
+  const es = location.hash === '#video-es', f = es ? 'video-es' : 'video-en';
+  $id('portal').innerHTML = `
+  <div class="v-in">
+    <div class="v-top"><a class="v-back" href="#">${ic('back',20,2)} Start screen</a>
+      <nav class="v-lang" aria-label="Video language"><a href="#video"${es?'':' aria-current="true"'}>English</a><a href="#video-es" lang="es"${es?' aria-current="true"':''}>Español</a></nav></div>
+    <video class="v-play" src="${f}.mp4" poster="${f}.jpg" controls playsinline preload="metadata" aria-label="Freedom Cash 30 second video, ${es?'Spanish':'English'}"></video>
+    <p class="p-note">Concept ad for review. The people and voice are made with AI, and the service is not available yet.</p>
+  </div>`;
+  $id('portal').querySelector('video').play().catch(() => {});   /* if the browser blocks it, the play button is there */
 }
 function drawPortal(done){
   $id('portal').innerHTML = `
   <div class="p-in">
     <div class="brand p-brand"><span class="brand-mark">FC</span>Freedom Cash</div>
     <h1>${done ? "That's the whole app" : 'From the store down the street to family overseas.'}</h1>
-    <p class="p-sub">${done ? 'Now try it yourself, or go through the steps again.' : 'New here? Start with the tutorial. Or go straight into the app and click around.'}</p>
+    <p class="p-sub">${done ? 'Now try it yourself, or go through the steps again.' : 'New here? Start with the tutorial, open the app and click around, or watch the video.'}</p>
     <div class="p-cards">
       <a class="p-card" href="#tutorial">
         <span class="p-pic photo"><img src="walkup.jpg" alt=""></span>
@@ -65,6 +78,10 @@ function drawPortal(done){
       <a class="p-card" href="#app">
         <span class="p-pic"><span class="mini" aria-hidden="true" inert></span></span>
         <span class="p-txt"><b>App</b><span>Click anything, in any order. Nothing here is real money.</span><i>Open the app ${ic('chev',18,2)}</i></span>
+      </a>
+      <a class="p-card" href="#video">
+        <span class="p-pic photo vid"><img src="video-card.jpg" alt=""><span class="v-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></span>
+        <span class="p-txt"><b>Video</b><span>See how it works in 30 seconds. English or Spanish.</span><i>Watch the video ${ic('chev',18,2)}</i></span>
       </a>
     </div>
     <p class="p-note">Draft for review. Names, balances and rates are examples, and the machine picture is a concept.</p>
@@ -131,11 +148,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' && step) showStep(step-1);
 });
 
-/* links: # start screen, #tutorial, #tutorial-5, #app, #machine, #deposit=XXXX-XXXX */
+/* links: # start screen, #tutorial, #tutorial-5, #app, #machine, #video, #video-es, #deposit=XXXX-XXXX */
 function route(){
   const h = location.hash, t = h.match(/^#tutorial(?:-(\d+))?$/), d = h.match(/^#deposit=([A-Z0-9]{4}-[A-Z0-9]{4})$/);
   if (t) return showStep(Math.min(STEPS.length, +(t[1] || 1)) - 1);
   if (h === '#done') return setMode('done');
+  if (h === '#video' || h === '#video-es') return setMode('video');
   if (!d && h !== '#app' && h !== '#machine') return setMode('portal');
   setMode('app');
   Object.assign(S, FRESH);
