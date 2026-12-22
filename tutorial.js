@@ -68,7 +68,7 @@ function drawPortal(done){
   <div class="p-in">
     <div class="brand p-brand"><span class="brand-mark">FC</span>Freedom Cash</div>
     <h1>${done ? "That's the whole app" : 'From the store down the street to family overseas.'}</h1>
-    <p class="p-sub">${done ? 'Now try it yourself, or go through the steps again.' : 'New here? Start with the tutorial, open the app and click around, or watch the video.'}</p>
+    <p class="p-sub">${done ? 'Now try it yourself, or go through the steps again.' : 'New here? Start with the tutorial. Or open the app, the video or the website.'}</p>
     <div class="p-cards">
       <a class="p-card" href="#tutorial">
         <span class="p-pic photo"><img src="walkup.jpg" alt=""></span>
@@ -81,6 +81,10 @@ function drawPortal(done){
       <a class="p-card" href="#video">
         <span class="p-pic photo vid"><img src="video-card.jpg" alt=""><span class="v-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></span>
         <span class="p-txt"><b>Video</b><span>See how it works in 30 seconds. English or Spanish.</span><i>Watch the video ${ic('chev',18,2)}</i></span>
+      </a>
+      <a class="p-card" href="site/index.html">
+        <span class="p-pic photo web"><img src="site-card.jpg" alt=""></span>
+        <span class="p-txt"><b>Website</b><span>What customers would see online. English or Spanish.</span><i>Open the website ${ic('chev',18,2)}</i></span>
       </a>
     </div>
     <p class="p-note">Draft for review. Names, balances and rates are examples, and the machine picture is a concept.</p>
