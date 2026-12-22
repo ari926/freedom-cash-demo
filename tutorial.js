@@ -55,7 +55,7 @@ function drawPortal(done){
   $id('portal').innerHTML = `
   <div class="p-in">
     <div class="brand p-brand"><span class="brand-mark">FC</span>Freedom Cash</div>
-    <h1>${done ? "That's the whole app" : 'Load cash at a store. Send it home from your phone.'}</h1>
+    <h1>${done ? "That's the whole app" : 'From the store down the street to family overseas.'}</h1>
     <p class="p-sub">${done ? 'Now try it yourself, or go through the steps again.' : 'New here? Start with the tutorial. Or go straight into the app and click around.'}</p>
     <div class="p-cards">
       <a class="p-card" href="#tutorial">
