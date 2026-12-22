@@ -48,7 +48,8 @@ const ATM_CAPTION = {
 const kioskScreens = {
 welcome: () => `
   <div class="k-mark">FC</div>
-  <div class="k-h">Welcome</div>
+  <div class="k-hi">Welcome</div>
+  <div class="k-h k-line">From the store down the street to family overseas.</div>
   <div class="k-p">Turn cash into money you can send home or use to pay bills.</div>
   <button class="k-btn" onclick="go('qr')">Start</button>
   <div class="k-lang"><b>English</b><span>Español</span></div>`,
