@@ -567,13 +567,5 @@ function jump(id){
 document.getElementById('guide-nav').innerHTML = groups.map(([g, items]) =>
   `<div><div class="g-group-label">${g}</div>${items.map(([id,l]) =>
     `<button class="g-link" data-id="${id}" onclick="jump('${id}')"><span class="n">${order.indexOf(id)+1}</span>${l}</button>`).join('')}</div>`).join('');
-/* a real phone that scans the machine's code lands on that same deposit */
 S.session = newCode();
-function fromLink(){
-  const m = location.hash.match(/^#deposit=([A-Z0-9]{4}-[A-Z0-9]{4})$/);
-  if (m) { S.session = m[1]; go('deposit'); return true; }
-  if (location.hash === '#machine') { go('walkup'); return true; }
-  return false;
-}
-window.addEventListener('hashchange', fromLink);
-if (!fromLink()) go('signin');
+/* tutorial.js reads the link and picks what to show first */
