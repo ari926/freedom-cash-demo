@@ -60,7 +60,6 @@ function drawVideo(){
     <div class="v-top"><a class="v-back" href="#">${ic('back',20,2)} Start screen</a>
       <nav class="v-lang" aria-label="Video language"><a href="#video"${es?'':' aria-current="true"'}>English</a><a href="#video-es" lang="es"${es?' aria-current="true"':''}>Español</a></nav></div>
     <video class="v-play" src="${f}.mp4" poster="${f}.jpg" controls playsinline preload="metadata" aria-label="Freedom Cash 30 second video, ${es?'Spanish':'English'}"></video>
-    <p class="p-note">Concept ad for review. The people and voice are made with AI, and the service is not available yet.</p>
   </div>`;
   $id('portal').querySelector('video').play().catch(() => {});   /* if the browser blocks it, the play button is there */
 }
