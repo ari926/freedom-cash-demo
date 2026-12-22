@@ -489,3 +489,9 @@ a{color:inherit}
   [data-mode=tutorial] .k-screen{margin-top:10px}
   [data-mode=tutorial] .k-qr{width:118px;height:118px;margin-top:4px}
 }
+.k-mark,.k-btn{flex:none}
+@media (max-width:860px) and (max-height:720px){
+  .k-line~.k-btn{margin-top:16px;height:50px}
+  .k-mark:has(~.k-line),.k-hi{display:none}
+  .k-line~.k-lang{margin-top:14px}
+}
